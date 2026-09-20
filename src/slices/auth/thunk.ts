@@ -17,3 +17,12 @@ export const loginAuth = createAsyncThunk(
     }
   }
 );
+
+export const logoutAuth = createAsyncThunk("auth/logout",async(_, {rejectWithValue})=>{
+     try {
+      const response = await HttpAxios.axios().post("auth/logout");
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data || error.message);
+    }
+}) 

@@ -1,16 +1,39 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { loginAuth } from "./thunk";
+import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
+import { loginAuth, logoutAuth } from "./thunk";
+import { socialAuth } from "./socialAuth";
 
-export interface Auth {
-  loading: boolean;
-  error: null;
-  auth: null;
+export interface AuthPayload {
+  token: string;
+  role: string;
+  status: boolean;
 }
 
-const initialState: Auth = {
+export interface AuthState {
+  loading: boolean;
+  error: string | null;
+  auth: AuthPayload | null;
+}
+
+/**
+ * One key, one storage, defined once. Every read and write goes through these,
+ * so the "write here, delete there" mismatch cannot happen again. Your axios
+ * interceptor must read AUTH_KEY from sessionStorage too.
+ */
+const AUTH_KEY = "token";
+
+const readStoredAuth = (): AuthPayload | null => {
+  try {
+    const raw = sessionStorage.getItem(AUTH_KEY);
+    return raw ? (JSON.parse(raw) as AuthPayload) : null;
+  } catch {
+    return null;
+  }
+};
+
+const initialState: AuthState = {
   loading: false,
   error: null,
-  auth: null,
+  auth: readStoredAuth(),
 };
 
 const authSlice = createSlice({
@@ -18,33 +41,63 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     clearError(state) {
-      state.auth = null;
-      state.loading = false;
       state.error = null;
     },
 
-    updateToken: (state: any, action) => {
+  
+    setError(state, action: PayloadAction<string>) {
+      state.loading = false;
+      state.error = action.payload;
+    },
+
+    updateToken(state, action: PayloadAction<{ token: string }>) {
+      if (!state.auth) return;
       state.auth.token = action.payload.token;
-    }
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify(state.auth.token));
+    },
   },
 
   extraReducers: (builder) => {
     builder
-      .addCase(loginAuth.pending, (state) => {
+ 
+      .addCase(logoutAuth.pending, (state) => {
+        state.loading = true;
+      })
+
+ 
+      .addMatcher(isAnyOf(loginAuth.pending, socialAuth.pending), (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(loginAuth.fulfilled, (state, action: PayloadAction<any>) => {
-        state.auth = action.payload;
+      .addMatcher(
+        isAnyOf(loginAuth.fulfilled, socialAuth.fulfilled),
+        (state, action: PayloadAction<AuthPayload>) => {
+          state.loading = false;
+          state.error = null;
+          state.auth = action.payload;
+          sessionStorage.setItem(AUTH_KEY, JSON.stringify(action.payload.token));
+        },
+      )
+      .addMatcher(
+        isAnyOf(loginAuth.rejected, socialAuth.rejected),
+        (state, action: PayloadAction<any>) => {
+          state.loading = false;
+          state.auth = null;  
+          state.error =
+            action.payload?.message ??
+            (typeof action.payload === "string" ? action.payload : null) ??
+            "Login failed";
+        },
+      )
+ 
+      .addMatcher(isAnyOf(logoutAuth.fulfilled, logoutAuth.rejected), (state) => {
+        state.loading = false;
         state.error = null;
-        state.loading = false;
-      })
-
-      .addCase(loginAuth.rejected, (state, action: PayloadAction<any>) => {
-        state.loading = false;
-        state.error = action.payload;
+        state.auth = null;
+        sessionStorage.removeItem(AUTH_KEY);
       });
   },
 });
-export const { clearError, updateToken } = authSlice.actions;
+
+export const { clearError, setError, updateToken } = authSlice.actions;
 export default authSlice.reducer;

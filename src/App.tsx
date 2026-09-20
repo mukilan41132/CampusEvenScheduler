@@ -7,7 +7,7 @@ import { publicRoutes, routesConfig } from "./routes/routes";
 import { ThemeContext } from "./context/theme";
 import Error404Wrapper from "./Error/404Error";
 import { useSelector } from "react-redux";
-import Dashbord from "./pages/Dashbord/Dashbord";
+
 
 const AppRoutes: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -20,7 +20,7 @@ const AppRoutes: React.FC = () => {
     }
   }, [theme]);
   console.log("Authdata", Authdata?.auth?.role);
-  console.log(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+ 
   useEffect(() => {
     const themeLink = document.getElementById("theme-link") as HTMLLinkElement;
 

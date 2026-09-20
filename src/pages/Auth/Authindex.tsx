@@ -5,6 +5,11 @@ import type { AppDispatch } from "../../store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik, Form, Field } from "formik";
 import { loginAuth, type login } from "../../slices/auth/thunk";
+import {
+  clearError,
+  setError,
+  type AuthState,
+} from "../../slices/auth/authSlice";
 import { validateEmail, validatePassword } from "../../Validation/basic";
 import ErrorMessage from "../../Error/ErrorMessage";
 import "../../styles/Auth/Register.css";
@@ -15,70 +20,42 @@ const Authindex = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-  const Authdata = useSelector((state: any) => state.authlogin);
-  const [error, setError] = useState<string | null>("");
-  const [loading, setLoading] = useState<boolean>(false);
+
+  const { auth, error, loading } = useSelector(
+    (state: { authlogin: AuthState }) => state.authlogin,
+  );
+
   useEffect(() => {
     if (!error) return;
-
-    const timer = setTimeout(() => {
-      setError(null);
-    }, 2000);
-
+    const timer = setTimeout(() => dispatch(clearError()), 2000);
     return () => clearTimeout(timer);
-  }, [error]);
+  }, [error, dispatch]);
 
   useEffect(() => {
-    if (!Authdata) return;
-    navigate("/dashboard", { replace: true });
-    if (Authdata?.auth?.token) {
-      sessionStorage.setItem("token", Authdata.auth.token);
-    } else {
-      navigate("/", { replace: true });
-    }
-  }, [navigate]);
+    if (auth?.status) navigate("/dashboard", { replace: true });
+  }, [auth, navigate]);
+
   const googleLogin = useGoogleLogin({
     flow: "auth-code",
-    onSuccess: async ({ code }) => {
-      setError("");
-      try {
-        const data = await dispatch(
-          socialAuth({ provider: "google", code }),
-        ).unwrap();
-        console.log("data", data);
-        sessionStorage.setItem("token", data.token);
-      } catch (err) {
-        setError(typeof err === "string" ? err : "Google sign-in failed");
-      }
+    onSuccess: ({ code }) => {
+      dispatch(socialAuth({ provider: "google", code }));
     },
-    onError: () => setError("Google sign-in was cancelled"),
+    onError: () => {
+      dispatch(setError("Google sign-in was cancelled"));
+    },
   });
 
   return (
     <div className="login-container">
       <Formik
-        initialValues={{
-          password: "",
-          email: "",
-        }}
+        initialValues={{ password: "", email: "" }}
         onSubmit={async (values) => {
-          setLoading(true);
-          setError("");
+          const credentials: login = {
+            username: values.email,
+            password: values.password,
+          };
 
-          try {
-            const auth: login = {
-              username: values.email,
-              password: values.password,
-            };
-
-            await dispatch(loginAuth(auth)).unwrap();
-
-            navigate("/dashboard");
-          } catch (err: any) {
-            setError(err || "Invalid email or password");
-          } finally {
-            setLoading(false);
-          }
+          await dispatch(loginAuth(credentials));
         }}
       >
         {({ errors, touched }) => (
@@ -94,7 +71,7 @@ const Authindex = () => {
             <div className="password-wrapper">
               <Field
                 name="password"
-                type={showPassword ? "password" : "text"}
+                type={showPassword ? "text" : "password"}
                 validate={validatePassword}
               />
 
@@ -120,7 +97,11 @@ const Authindex = () => {
             </button>
             <p className="divider">or continue with</p>
             <div className="social-buttons">
-              <button type="button" onClick={() => googleLogin()}>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => googleLogin()}
+              >
                 Google
               </button>
               <button type="button" disabled title="Coming soon">

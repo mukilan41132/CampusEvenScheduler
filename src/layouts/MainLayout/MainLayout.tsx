@@ -15,9 +15,7 @@ import Typography from "@mui/material/Typography";
 import Switch from "@mui/material/Switch";
 import Button from "@mui/material/Button";
 import Drawer from "@mui/material/Drawer";
-
-
-
+import { logoutAuth } from "../../slices/auth/thunk";
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -40,10 +38,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const toggleDrawer = () => {
     setOpen(!open);
   };
-  const Logout = () => {
-    sessionStorage.removeItem("token");
-    dispatch(clearError());
-    navigate("/");
+  const Logout = async () => {
+    await dispatch(logoutAuth());
+    navigate("/", { replace: true });
   };
   const menusForRole = role ? navMap[role] : [];
 
@@ -67,12 +64,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         </Toolbar>
       </AppBar>
 
-      <Drawer
-        variant="temporary"
-        open={open}
-        onClose={toggleDrawer}
-
-      >
+      <Drawer variant="temporary" open={open} onClose={toggleDrawer}>
         <Toolbar />
         <aside style={styles.sidebar}>
           <div style={styles.logo}>
@@ -80,7 +72,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             <div style={styles.logoSub}>Event Management</div>
           </div>
 
-          <nav style={styles.nav} >
+          <nav style={styles.nav}>
             {menusForRole.map((item, i) => {
               if ("section" in item) {
                 return (
@@ -90,8 +82,19 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                 );
               }
               return (
-                <div key={i} onClick={() => navigate(item.path)} style={{ ...styles.navItem, ...(item.active ? styles.navItemActive : {}) }}>
-                  <i className={`ti ti-${item.icon}`} style={styles.navIcon} aria-hidden="true" />
+                <div
+                  key={i}
+                  onClick={() => navigate(item.path)}
+                  style={{
+                    ...styles.navItem,
+                    ...(item.active ? styles.navItemActive : {}),
+                  }}
+                >
+                  <i
+                    className={`ti ti-${item.icon}`}
+                    style={styles.navIcon}
+                    aria-hidden="true"
+                  />
                   <span style={styles.navLabel}>{item.label}</span>
                   {item.badge && (
                     <span style={styles.navBadge}>{item.badge}</span>
@@ -122,7 +125,11 @@ const styles: Record<string, React.CSSProperties> = {
     padding: "16px 0",
     minHeight: "100vh",
   },
-  logo: { padding: "0 16px 16px", borderBottom: "0.5px solid #e8e6df", marginBottom: 8 },
+  logo: {
+    padding: "0 16px 16px",
+    borderBottom: "0.5px solid #e8e6df",
+    marginBottom: 8,
+  },
   logoTitle: { fontSize: 14, fontWeight: 500, color: "#1a1a1a" },
   logoSub: { fontSize: 11, color: "#aaa", marginTop: 2 },
   nav: { flex: 1 },
