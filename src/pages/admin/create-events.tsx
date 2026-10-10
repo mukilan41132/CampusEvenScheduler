@@ -1,9 +1,6 @@
 import React, { useCallback, useMemo, memo } from "react";
-import { TextField, MenuItem } from "@mui/material";
 import { Avatar } from "primereact/avatar";
-import { Drawer, Box, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import CustomButton from "../../components/Button/CustomButton";
+import { Drawer } from "@mui/material";
 import "../../styles/createEvent/create-event.css";
 import "../../styles/create-student/createstudent.css";
 const eventTypes = ["Technical", "Cultural", "Sports", "Workshop", "Seminar"];
@@ -38,19 +35,16 @@ export interface EventFormData {
 const CreateEventForm = memo(
   ({
     visible,
- 
+
     setEvent,
     event,
     clearState,
     registerOrUpdateById,
   }: CreateEventProps) => {
-    const handleChange = useCallback(
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setEvent((prev) => ({ ...prev, [name]: value }));
-      },
-      [],
-    );
+    const handleChange = useCallback((e: any) => {
+      const { name, value } = e.target;
+      setEvent((prev) => ({ ...prev, [name]: value }));
+    }, []);
 
     const headerElement = useMemo(
       () => (
@@ -68,203 +62,249 @@ const CreateEventForm = memo(
     );
 
     return (
-      <Drawer anchor="right" open={visible} onClose={clearState}>
-        <Box
-          sx={{
-            width: { xs: "100vw", sm: 450 },
-            p: "12px",
-            marginTop: "15%",
-          }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              mb: 2,
-            }}
-          >
-            {headerElement}
-
-            <IconButton onClick={clearState}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
-          <Box className="form-column">
-            <TextField
-              label="Event Name"
-              name="eventName"
-              size="small"
-              value={event.eventName}
-              onChange={handleChange}
-              fullWidth
-              className="form-control"
-            />
-
-            <Box className="form-row">
-              <TextField
-                select
-                label="Event Type"
-                name="eventType"
-                value={event.eventType}
-                onChange={handleChange}
-                fullWidth
-                size="small"
-                className="form-control"
+      <Drawer
+        anchor="right"
+        open={visible}
+        onClose={clearState}
+        PaperProps={{ className: "evd-paper" }}
+      >
+        <form className="evd" onSubmit={registerOrUpdateById} noValidate>
+          {/* Header */}
+          <header className="evd-head">
+            <div className="evd-head__title">{headerElement}</div>
+            <button
+              type="button"
+              className="evd-close"
+              onClick={clearState}
+              aria-label="Close"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
               >
-                {eventTypes.map((type) => (
-                  <MenuItem key={type} value={type}>
-                    {type}
-                  </MenuItem>
-                ))}
-              </TextField>
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </header>
 
-              <TextField
-                label="Department"
-                name="department"
-                size="small"
-                value={event.department}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
-            </Box>
+          <div className="evd-body">
+            {/* Basics */}
+            <fieldset className="evd-group">
+              <legend className="evd-group__title">Event details</legend>
 
-            <TextField
-              label="Description"
-              name="description"
-              value={event.description}
-              size="small"
-              onChange={handleChange}
-              fullWidth
-              multiline
-              rows={3}
-              className="form-control"
-            />
+              <div className="evd-field">
+                <label htmlFor="eventName">Event name</label>
+                <input
+                  id="eventName"
+                  name="eventName"
+                  type="text"
+                  placeholder="e.g. Annual Tech Symposium"
+                  value={event.eventName}
+                  onChange={handleChange}
+                />
+              </div>
 
-            <Box className="form-row">
-              <TextField
-                type="date"
-                label="Date"
-                name="date"
-                size="small"
-                value={event.date}
-                onChange={handleChange}
-                InputLabelProps={{ shrink: true }}
-                fullWidth
-                className="form-control"
-              />
+              <div className="evd-row">
+                <div className="evd-field">
+                  <label htmlFor="eventType">Event type</label>
+                  <div className="evd-select">
+                    <select
+                      id="eventType"
+                      name="eventType"
+                      value={event.eventType}
+                      onChange={handleChange}
+                    >
+                      <option value="" disabled>
+                        Choose a type
+                      </option>
+                      {eventTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-              <TextField
-                type="time"
-                label="Start Time"
-                name="startTime"
-                size="small"
-                value={event.startTime}
-                onChange={handleChange}
-                InputLabelProps={{ shrink: true }}
-                fullWidth
-                className="form-control"
-              />
+                <div className="evd-field">
+                  <label htmlFor="department">Department</label>
+                  <input
+                    id="department"
+                    name="department"
+                    type="text"
+                    placeholder="e.g. Computer Science"
+                    value={event.department}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
 
-              <TextField
-                type="time"
-                label="End Time"
-                name="endTime"
-                size="small"
-                value={event.endTime}
-                onChange={handleChange}
-                InputLabelProps={{ shrink: true }}
-                fullWidth
-                className="form-control"
-              />
-            </Box>
+              <div className="evd-field">
+                <label htmlFor="description">Description</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows={3}
+                  placeholder="What should attendees know?"
+                  value={event.description}
+                  onChange={handleChange}
+                />
+              </div>
+            </fieldset>
 
-            <Box className="form-row">
-              <TextField
-                label="Venue"
-                name="venue"
-                size="small"
-                value={event.venue}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
+            {/* Schedule */}
+            <fieldset className="evd-group">
+              <legend className="evd-group__title">When</legend>
 
-              <TextField
-                label="Organizer Name"
-                name="organizationName"
-                size="small"
-                value={event.organizationName}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
-            </Box>
+              <div className="evd-row evd-row--3">
+                <div className="evd-field">
+                  <label htmlFor="date">Date</label>
+                  <input
+                    id="date"
+                    name="date"
+                    type="date"
+                    value={event.date}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="evd-field">
+                  <label htmlFor="startTime">Starts</label>
+                  <input
+                    id="startTime"
+                    name="startTime"
+                    type="time"
+                    value={event.startTime}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="evd-field">
+                  <label htmlFor="endTime">Ends</label>
+                  <input
+                    id="endTime"
+                    name="endTime"
+                    type="time"
+                    value={event.endTime}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </fieldset>
 
-            <Box className="form-row">
-              <TextField
-                label="Contact Email"
-                name="contactEmail"
-                size="small"
-                value={event.contactEmail}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
+            {/* Venue & organizer */}
+            <fieldset className="evd-group">
+              <legend className="evd-group__title">Where and who</legend>
 
-              <TextField
-                label="Contact Number"
-                name="contactNumber"
-                size="small"
-                value={event.contactNumber}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
-            </Box>
+              <div className="evd-row">
+                <div className="evd-field">
+                  <label htmlFor="venue">Venue</label>
+                  <input
+                    id="venue"
+                    name="venue"
+                    type="text"
+                    placeholder="e.g. Main Auditorium"
+                    value={event.venue}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="evd-field">
+                  <label htmlFor="organizationName">Organizer name</label>
+                  <input
+                    id="organizationName"
+                    name="organizationName"
+                    type="text"
+                    value={event.organizationName}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
 
-            <Box className="form-row">
-              <TextField
-                type="number"
-                label="Max Participants"
-                name="maxParticipants"
-                size="small"
-                value={event.maxParticipants}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
+              <div className="evd-row">
+                <div className="evd-field">
+                  <label htmlFor="contactEmail">Contact email</label>
+                  <input
+                    id="contactEmail"
+                    name="contactEmail"
+                    type="email"
+                    inputMode="email"
+                    placeholder="name@college.edu"
+                    value={event.contactEmail}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="evd-field">
+                  <label htmlFor="contactNumber">Contact number</label>
+                  <input
+                    id="contactNumber"
+                    name="contactNumber"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="98765 43210"
+                    value={event.contactNumber}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </fieldset>
 
-              <TextField
-                type="number"
-                label="Registration Fee (₹)"
-                name="registrationFee"
-                size="small"
-                value={event.registrationFee}
-                onChange={handleChange}
-                fullWidth
-                className="form-control"
-              />
-            </Box>
-            <Box className="drawer-footer">
-              <CustomButton
-                size="small"
-                color="primary"
-                onClick={clearState}
-                type="submit"
-                text={"Cancel"}
-              />
-              <CustomButton
-                size="small"
-                onClick={registerOrUpdateById}
-                color="secondary"
-                type="submit"
-                text={"Register"}
-              />
-            </Box>
-          </Box>
-        </Box>
+            {/* Capacity & fee */}
+            <fieldset className="evd-group">
+              <legend className="evd-group__title">Seats and fee</legend>
+
+              <div className="evd-row">
+                <div className="evd-field">
+                  <label htmlFor="maxParticipants">Max participants</label>
+                  <input
+                    id="maxParticipants"
+                    name="maxParticipants"
+                    type="number"
+                    min="0"
+                    placeholder="100"
+                    value={event.maxParticipants}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="evd-field">
+                  <label htmlFor="registrationFee">Registration fee</label>
+                  <div className="evd-affix">
+                    <span className="evd-affix__sign" aria-hidden="true">
+                      ₹
+                    </span>
+                    <input
+                      id="registrationFee"
+                      name="registrationFee"
+                      type="number"
+                      min="0"
+                      placeholder="0 for free"
+                      value={event.registrationFee}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          {/* Footer */}
+          <footer className="evd-foot">
+            <button
+              type="button"
+              className="evd-btn evd-btn--ghost"
+              onClick={clearState}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="evd-btn evd-btn--solid">
+              Register event
+            </button>
+          </footer>
+        </form>
       </Drawer>
     );
   },

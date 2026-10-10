@@ -3,7 +3,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import HttpAxios from "../../utils/axiosInstance";
 import CustomButton from "../../components/Button/CustomButton";
- 
+
 import FilterListIcon from "@mui/icons-material/FilterList";
 import DynamicTable from "../../components/Table/DynamicTable";
 import ActionIcon from "../../components/Button/ActionIconBtn";
@@ -14,7 +14,10 @@ import { useDispatch } from "react-redux";
 import NoData from "../../components/NORecordFound/NoData";
 import SearchFilter from "../../components/SearchFilter/SearchFilter";
 import { useDebounce } from "../../hooks/useDebounce";
-import CreateStudent, { initialStudentState, type Student } from "./create-student";
+import CreateStudent, {
+  initialStudentState,
+  type Student,
+} from "./create-student";
 
 const ManageStudent: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -24,6 +27,7 @@ const ManageStudent: React.FC = () => {
   const [filters, setFilters] = useState(null);
   const [first, setFirst] = useState<number>(0);
   const [rows, setRows] = useState<number>(10);
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [toggle, setToggle] = useState<boolean>(false);
   const [search, setSearch] = useState<string>("");
@@ -56,7 +60,7 @@ const ManageStudent: React.FC = () => {
   const onPage = (event: any) => {
     const page = event.page;
     const limit = event.rows;
-
+    setCurrentPage(page + 1);
     setFirst(event.first);
     setRows(limit);
 
@@ -82,10 +86,12 @@ const ManageStudent: React.FC = () => {
       ]}
     />
   );
+ 
   const columns = [
     {
       header: "S.No",
-      body: (_: any, options: { rowIndex: number }) => options.rowIndex + 1,
+      body: (_: any, options: { rowIndex: number }) =>
+        (currentPage - 1) * rows + options.rowIndex + 1,
       style: { width: "6rem" },
     },
     {

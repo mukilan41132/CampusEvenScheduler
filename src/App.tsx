@@ -3,15 +3,15 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Authindex from "./pages/Auth/Authindex";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import MainLayout from "./layouts/MainLayout/MainLayout";
-import { publicRoutes, routesConfig } from "./routes/routes";
+import { routesConfig } from "./routes/routes";
 import { ThemeContext } from "./context/theme";
 import Error404Wrapper from "./Error/404Error";
-import { useSelector } from "react-redux";
-
+import { AUTH_DATA } from "./slices/auth/authSlice";
 
 const AppRoutes: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const Authdata = useSelector((state: any) => state.authlogin);
+
+  const Authdata = sessionStorage.getItem(AUTH_DATA) as any;
   useEffect(() => {
     if (theme === "dark") {
       document.body.classList.add("dark");
@@ -19,8 +19,8 @@ const AppRoutes: React.FC = () => {
       document.body.classList.remove("dark");
     }
   }, [theme]);
-  console.log("Authdata", Authdata?.auth?.role);
- 
+  console.log("Authdata", Authdata?.role);
+
   useEffect(() => {
     const themeLink = document.getElementById("theme-link") as HTMLLinkElement;
 
@@ -41,7 +41,7 @@ const AppRoutes: React.FC = () => {
             path={path}
             element={
               <ProtectedRoute>
-                <MainLayout role={Authdata?.auth?.role}>{element}</MainLayout>
+                <MainLayout role={"ADMIN"}>{element}</MainLayout>
               </ProtectedRoute>
             }
           />

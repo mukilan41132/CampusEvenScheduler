@@ -1,114 +1,202 @@
-import React, { useContext } from "react";
-
-import MenuIcon from "@mui/icons-material/Menu";
+import React, { useContext, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { navMap } from "../../routes/routeMenus";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
-import { clearError } from "../../slices/auth/authSlice";
 import { ThemeContext } from "../../context/theme";
-import Box from "@mui/material/Box";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Switch from "@mui/material/Switch";
-import Button from "@mui/material/Button";
 import Drawer from "@mui/material/Drawer";
 import { logoutAuth } from "../../slices/auth/thunk";
-
+import "../../styles/Layouts/Mainlayout.css";
 interface MainLayoutProps {
   children: React.ReactNode;
   title?: string;
   role?: "ADMIN" | "faculty" | "STUDENT";
 }
 
-const MainLayout: React.FC<MainLayoutProps> = ({
-  children,
+const prettify = (segment: string) =>
+  decodeURIComponent(segment)
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 
-  role,
-}) => {
+const MainLayout: React.FC<MainLayoutProps> = ({ children, role }) => {
   const location = useLocation();
   const navigate = useNavigate();
-
-  const [open, setOpen] = React.useState(false);
-  const pathnames = location.pathname.split("/").filter(Boolean);
-  const { theme, toggleTheme } = useContext(ThemeContext);
   const dispatch = useDispatch<AppDispatch>();
-  const toggleDrawer = () => {
-    setOpen(!open);
+  const { theme, toggleTheme } = useContext(ThemeContext);
+  const [open, setOpen] = useState(false);
+
+  const pathnames = location.pathname.split("/").filter(Boolean);
+  const pageTitle = pathnames.length
+    ? prettify(pathnames[pathnames.length - 1])
+    : "Dashboard";
+  const menusForRole = role ? navMap[role] : [];
+
+  const toggleDrawer = () => setOpen((o) => !o);
+
+  const goTo = (path: string) => {
+    navigate(path);
+    setOpen(false);
   };
-  const Logout = async () => {
+
+  const handleLogout = async () => {
     await dispatch(logoutAuth());
     navigate("/", { replace: true });
   };
-  const menusForRole = role ? navMap[role] : [];
+
+  const isActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
-    <Box>
-      <AppBar
-        position="fixed"
-        sx={{ zIndex: 1201, backgroundColor: "#0f6817" }}
-      >
-        <Toolbar>
-          <IconButton color="inherit" edge="start" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            {pathnames}
-          </Typography>
-          <Switch checked={theme} onChange={toggleTheme} color="warning" />
-          <Button color="inherit" onClick={Logout}>
-            Logout
-          </Button>
-        </Toolbar>
-      </AppBar>
+    <div className="shell" data-theme={theme ? "dark" : "light"}>
+      {/* ---------- Top bar ---------- */}
+      <header className="topbar">
+        <button
+          type="button"
+          className="topbar__icon-btn"
+          onClick={toggleDrawer}
+          aria-label="Open menu"
+          aria-expanded={open}
+        >
+          <i className="ti ti-menu-2" aria-hidden="true" />
+        </button>
 
-      <Drawer variant="temporary" open={open} onClose={toggleDrawer}>
-        <Toolbar />
-        <aside style={styles.sidebar}>
-          <div style={styles.logo}>
-            <div style={styles.logoTitle}>EMS Portal</div>
-            <div style={styles.logoSub}>Event Management</div>
+        <div className="topbar__heading">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <button
+              type="button"
+              className="crumbs__link"
+              onClick={() => navigate("/")}
+            >
+              Home
+            </button>
+            {pathnames.map((seg, i) => {
+              const to = "/" + pathnames.slice(0, i + 1).join("/");
+              const last = i === pathnames.length - 1;
+              return (
+                <React.Fragment key={to}>
+                  <span className="crumbs__sep" aria-hidden="true">
+                    /
+                  </span>
+                  {last ? (
+                    <span className="crumbs__current" aria-current="page">
+                      {prettify(seg)}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="crumbs__link"
+                      onClick={() => navigate(to)}
+                    >
+                      {prettify(seg)}
+                    </button>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </nav>
+          <h1 className="topbar__title">{pageTitle}</h1>
+        </div>
+
+        <div className="topbar__actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => toggleTheme()}
+            role="switch"
+            aria-checked={!!theme}
+            aria-label="Dark mode"
+          >
+            <span className="theme-toggle__knob">
+              <i
+                className={`ti ${theme ? "ti-moon" : "ti-sun"}`}
+                aria-hidden="true"
+              />
+            </span>
+          </button>
+
+          <button type="button" className="logout-btn" onClick={handleLogout}>
+            <i className="ti ti-logout" aria-hidden="true" />
+            <span>Log out</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ---------- Side drawer ---------- */}
+      <Drawer
+        variant="temporary"
+        open={open}
+        onClose={toggleDrawer}
+        PaperProps={{ className: "sidenav-paper" }}
+      >
+        <aside className="sidenav" data-theme={theme ? "dark" : "light"}>
+          <div className="sidenav__brand">
+            <div className="sidenav__mark" aria-hidden="true">
+              <i className="ti ti-calendar-event" />
+            </div>
+            <div>
+              <div className="sidenav__name">EMS Portal</div>
+              <div className="sidenav__tagline">Event Management</div>
+            </div>
+            <button
+              type="button"
+              className="sidenav__close"
+              onClick={toggleDrawer}
+              aria-label="Close menu"
+            >
+              <i className="ti ti-x" aria-hidden="true" />
+            </button>
           </div>
 
-          <nav style={styles.nav}>
+          <nav className="sidenav__nav">
             {menusForRole.map((item, i) => {
               if ("section" in item) {
                 return (
-                  <div key={i} style={styles.navSection}>
+                  <div key={`s-${i}`} className="sidenav__section">
                     {item.section}
                   </div>
                 );
               }
+              const active = item.active ?? isActive(item.path);
               return (
-                <div
-                  key={i}
-                  onClick={() => navigate(item.path)}
-                  style={{
-                    ...styles.navItem,
-                    ...(item.active ? styles.navItemActive : {}),
-                  }}
+                <button
+                  key={item.path ?? i}
+                  type="button"
+                  className={`sidenav__item${active ? " is-active" : ""}`}
+                  onClick={() => goTo(item.path)}
+                  aria-current={active ? "page" : undefined}
                 >
                   <i
-                    className={`ti ti-${item.icon}`}
-                    style={styles.navIcon}
+                    className={`ti ti-${item.icon} sidenav__icon`}
                     aria-hidden="true"
                   />
-                  <span style={styles.navLabel}>{item.label}</span>
+                  <span className="sidenav__label">{item.label}</span>
                   {item.badge && (
-                    <span style={styles.navBadge}>{item.badge}</span>
+                    <span className="sidenav__badge">{item.badge}</span>
                   )}
-                </div>
+                </button>
               );
             })}
           </nav>
+
+          {role && (
+            <div className="sidenav__footer">
+              <div className="sidenav__avatar" aria-hidden="true">
+                {String(role).charAt(0).toUpperCase()}
+              </div>
+              <div className="sidenav__who">
+                <span className="sidenav__who-label">Signed in as</span>
+                <span className="sidenav__who-role">
+                  {prettify(String(role))}
+                </span>
+              </div>
+            </div>
+          )}
         </aside>
       </Drawer>
-      <Box component="main" sx={{ flexGrow: 1, p: 1.8, mt: 8 }}>
-        {children}
-      </Box>
-    </Box>
+
+      {/* ---------- Page ---------- */}
+      <main className="page">{children}</main>
+    </div>
   );
 };
 

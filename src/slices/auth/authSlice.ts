@@ -19,8 +19,8 @@ export interface AuthState {
  * so the "write here, delete there" mismatch cannot happen again. Your axios
  * interceptor must read AUTH_KEY from sessionStorage too.
  */
-const AUTH_KEY = "token";
-
+export const AUTH_KEY = "token";
+export const AUTH_DATA = "responce";
 const readStoredAuth = (): AuthPayload | null => {
   try {
     const raw = sessionStorage.getItem(AUTH_KEY);
@@ -44,7 +44,6 @@ const authSlice = createSlice({
       state.error = null;
     },
 
-  
     setError(state, action: PayloadAction<string>) {
       state.loading = false;
       state.error = action.payload;
@@ -54,17 +53,17 @@ const authSlice = createSlice({
       if (!state.auth) return;
       state.auth.token = action.payload.token;
       sessionStorage.setItem(AUTH_KEY, JSON.stringify(state.auth.token));
+      sessionStorage.setItem(AUTH_DATA, JSON.stringify(state.auth));
     },
   },
 
   extraReducers: (builder) => {
     builder
- 
+
       .addCase(logoutAuth.pending, (state) => {
         state.loading = true;
       })
 
- 
       .addMatcher(isAnyOf(loginAuth.pending, socialAuth.pending), (state) => {
         state.loading = true;
         state.error = null;
@@ -75,27 +74,36 @@ const authSlice = createSlice({
           state.loading = false;
           state.error = null;
           state.auth = action.payload;
-          sessionStorage.setItem(AUTH_KEY, JSON.stringify(action.payload.token));
+          sessionStorage.setItem(
+            AUTH_KEY,
+            JSON.stringify(action.payload.token),
+          );
+ 
+          sessionStorage.setItem(AUTH_DATA, JSON.stringify(action.payload));
         },
       )
       .addMatcher(
         isAnyOf(loginAuth.rejected, socialAuth.rejected),
         (state, action: PayloadAction<any>) => {
           state.loading = false;
-          state.auth = null;  
+          state.auth = null;
           state.error =
             action.payload?.message ??
             (typeof action.payload === "string" ? action.payload : null) ??
             "Login failed";
         },
       )
- 
-      .addMatcher(isAnyOf(logoutAuth.fulfilled, logoutAuth.rejected), (state) => {
-        state.loading = false;
-        state.error = null;
-        state.auth = null;
-        sessionStorage.removeItem(AUTH_KEY);
-      });
+
+      .addMatcher(
+        isAnyOf(logoutAuth.fulfilled, logoutAuth.rejected),
+        (state) => {
+          state.loading = false;
+          state.error = null;
+          state.auth = null;
+          sessionStorage.removeItem(AUTH_KEY);
+          sessionStorage.removeItem(AUTH_DATA);
+        },
+      );
   },
 });
 

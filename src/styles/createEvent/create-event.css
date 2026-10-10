@@ -1,55 +1,320 @@
-.form-column {
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* ---------- Tokens ---------- */
+.evd-paper {
+  --evd-ink: #16233f; /* deep indigo for text + header */
+  --evd-ink-soft: #5b6782; /* secondary text */
+  --evd-line: #dfe3ec; /* borders */
+  --evd-field: #f6f7fb; /* input background */
+  --evd-surface: #ffffff;
+  --evd-accent: #f2a516; /* marigold */
+  --evd-accent-ink: #3a2500;
+  --evd-focus: #3b5bdb;
+
+  width: 100vw;
+  max-width: 480px;
+  background: var(--evd-surface) !important;
+  font-family:
+    "Manrope",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--evd-ink);
+}
+
+/* ---------- Layout ---------- */
+.evd {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  height: 100%;
 }
 
-.form-row {
+.evd-head {
+  position: relative;
   display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 28px 24px 26px;
+  background: var(--evd-ink);
+  color: #fff;
 }
 
-.form-control {
+/* the one bold move: a ticket-stub perforation under the header */
+.evd-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+  background: radial-gradient(
+      circle at 7px 7px,
+      var(--evd-surface) 6px,
+      transparent 6.5px
+    )
+    0 0 / 22px 14px repeat-x;
+}
+
+.evd-head__title {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.evd-head__title * {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.evd-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.evd-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: rotate(90deg);
+}
+
+.evd-body {
   flex: 1;
+  overflow-y: auto;
+  padding: 28px 24px 8px;
 }
 
-.btn-submit {
-  margin-top: 16px;
-  padding: 10px 20px;
-  font-weight: 500;
+/* ---------- Groups ---------- */
+.evd-group {
+  margin: 0 0 26px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
-@media only screen and (max-width: 600px) {
-  .form-column {
-    gap: 16px;
+.evd-group__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--evd-ink);
+}
+
+.evd-group__title::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--evd-accent);
+}
+
+.evd-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.evd-row--3 {
+  grid-template-columns: 1.4fr 1fr 1fr;
+}
+
+/* ---------- Fields ---------- */
+.evd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.evd-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--evd-ink-soft);
+}
+
+.evd-field input,
+.evd-field select,
+.evd-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.925rem;
+  color: var(--evd-ink);
+  background: var(--evd-field);
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.evd-field textarea {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.5;
+}
+
+.evd-field input::placeholder,
+.evd-field textarea::placeholder {
+  color: #a3abbd;
+}
+
+.evd-field input:hover,
+.evd-field select:hover,
+.evd-field textarea:hover {
+  border-color: var(--evd-line);
+}
+
+.evd-field input:focus,
+.evd-field select:focus,
+.evd-field textarea:focus {
+  background: var(--evd-surface);
+  border-color: var(--evd-focus);
+  box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.15);
+}
+
+/* custom select arrow */
+.evd-select {
+  position: relative;
+}
+
+.evd-select select {
+  appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.evd-select::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--evd-ink-soft);
+  border-bottom: 2px solid var(--evd-ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* ₹ prefix */
+.evd-affix {
+  position: relative;
+}
+
+.evd-affix__sign {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 700;
+  color: var(--evd-ink-soft);
+  pointer-events: none;
+}
+
+.evd-affix input {
+  padding-left: 28px;
+}
+
+/* ---------- Footer ---------- */
+.evd-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px dashed var(--evd-line);
+  background: var(--evd-surface);
+}
+
+.evd-btn {
+  padding: 11px 20px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.1s,
+    box-shadow 0.15s;
+}
+
+.evd-btn:active {
+  transform: translateY(1px);
+}
+
+.evd-btn:focus-visible,
+.evd-close:focus-visible {
+  outline: 3px solid var(--evd-focus);
+  outline-offset: 2px;
+}
+
+.evd-btn--ghost {
+  background: transparent;
+  border: 1.5px solid var(--evd-line);
+  color: var(--evd-ink);
+}
+
+.evd-btn--ghost:hover {
+  background: var(--evd-field);
+}
+
+.evd-btn--solid {
+  flex: 1;
+  max-width: 220px;
+  background: var(--evd-accent);
+  border: 1.5px solid var(--evd-accent);
+  color: var(--evd-accent-ink);
+}
+
+.evd-btn--solid:hover {
+  background: #e09500;
+  box-shadow: 0 6px 16px -6px rgba(242, 165, 22, 0.7);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  .evd-row,
+  .evd-row--3 {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
-  .form-row {
-   flex-direction: column;
+  .evd-head,
+  .evd-body,
+  .evd-foot {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .evd-btn--solid {
+    max-width: none;
   }
 }
 
-@media only screen and (min-width: 600px) {
-  .form-column {
-    flex-direction: column;
-  }
-
-  .form-row {
-    flex-wrap: wrap;
-  }
-}
-
-@media only screen and (min-width: 768px) {
-  .form-column {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .form-row {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
+@media (prefers-reduced-motion: reduce) {
+  .evd-paper * {
+    transition: none !important;
   }
 }
