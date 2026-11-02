@@ -11,7 +11,7 @@ interface CreateEventProps {
   setEvent: React.Dispatch<React.SetStateAction<EventFormData>>;
   event: EventFormData;
   clearState: () => void;
-  registerOrUpdateById: () => Promise<void>;
+  registerOrUpdateById: (event:any) => Promise<void>;
 }
 
 export interface EventFormData {

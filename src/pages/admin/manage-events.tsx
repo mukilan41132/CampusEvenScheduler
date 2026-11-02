@@ -45,7 +45,7 @@ const ManageEvents: React.FC = () => {
   const [findByDepartment, setFindByDepartment] = useState<string>("");
   const [findByRollNo, setFindByRollNo] = useState<string>("");
   const [toggle, setToggle] = useState<boolean>(false);
-  const [event, setEvent] = useState<EventFormData>(initialEvents);
+  const [events, setEvent] = useState<EventFormData>(initialEvents);
   const [eventsList, setEventList] = useState([]);
 
   useEffect(() => {
@@ -115,7 +115,7 @@ const ManageEvents: React.FC = () => {
       header: "EventType",
       style: { minWidth: "6rem" },
     },
-    { 
+    {
       field: "venue",
       header: "Venue",
       filter: true,
@@ -128,6 +128,8 @@ const ManageEvents: React.FC = () => {
       style: { width: "8rem" },
     },
   ];
+
+  console.log("eventsList", eventsList);
   const actionBodyTemplate = (rowData: EventFormData) => (
     <ActionColumn
       rowData={rowData}
@@ -161,15 +163,18 @@ const ManageEvents: React.FC = () => {
     }
   };
 
-  const registerOrUpdateById = async () => {
+  const registerOrUpdateById = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    console.log("event", events);
+    e.preventDefault();
     try {
-      if (event?.id) {
-        await dispatch(updateByid(event)).unwrap();
+      if (events?.id) {
+        await dispatch(updateByid(events)).unwrap();
       } else {
-        await dispatch(register(event)).unwrap();
+        await dispatch(register(events)).unwrap();
       }
 
-      fetchStudents(0, rows);
+      // fetchStudents(0, rows);
     } catch (error) {
       console.error("Operation failed", error);
     }
@@ -234,7 +239,7 @@ const ManageEvents: React.FC = () => {
       <CreateEventForm
         visible={visible}
         setVisible={setVisible}
-        event={event}
+        event={events}
         registerOrUpdateById={registerOrUpdateById}
         clearState={clearState}
         setEvent={setEvent}
